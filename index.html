@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coaching Fine-O-Meter | Turad Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4757;
+            --secondary: #2f3542;
+            --accent: #ffa502;
+            --success: #2ed573;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #f1f2f6; color: var(--secondary); padding-bottom: 50px; }
+
+        /* Header */
+        header { background: var(--secondary); color: white; padding: 40px 20px; text-align: center; border-bottom: 5px solid var(--primary); }
+        header h1 { font-weight: 800; font-size: 2.5rem; letter-spacing: -1px; }
+        header p { opacity: 0.8; font-style: italic; }
+
+        .container { max-width: 900px; margin: -30px auto 0; padding: 0 20px; }
+
+        /* Stats Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); text-align: center; border-bottom: 4px solid var(--accent); }
+        .stat-card h3 { font-size: 0.9rem; text-transform: uppercase; color: #747d8c; }
+        .stat-card p { font-size: 1.8rem; font-weight: 800; color: var(--secondary); }
+
+        /* Main Table Card */
+        .main-card { background: white; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); overflow: hidden; }
+        .table-header { padding: 20px; background: #f8f9fa; display: flex; justify-content: space-between; align-items: center; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f1f2f6; padding: 15px; text-align: left; font-size: 0.85rem; text-transform: uppercase; }
+        td { padding: 15px; border-bottom: 1px solid #f1f2f6; vertical-align: middle; }
+        
+        .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .paid { background: #e3fcef; color: #00a854; }
+        .due { background: #fff1f0; color: #f5222d; }
+
+        .roast-text { font-size: 0.85rem; color: #ff4757; font-style: italic; margin-top: 5px; display: block; }
+
+        /* Admin Section */
+        .admin-btn { background: var(--secondary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; }
+        .admin-btn:hover { background: #000; }
+
+        .admin-panel { display: none; background: #fff; padding: 25px; border-radius: 15px; margin-top: 30px; border: 2px dashed #ccc; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; }
+
+        .btn-add { background: var(--success); color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: 700; font-size: 1rem; }
+
+        footer { text-align: center; margin-top: 40px; color: #a4b0be; font-size: 0.9rem; }
+
+        @media (max-width: 600px) {
+            th:nth-child(3), td:nth-child(3) { display: none; }
+            header h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>💸 FINE-O-METER</h1>
+    <p>"১১টা বেজে ১০? পকেট হবে ফাঁকা, এটাই কোচিংয়ের শিক্ষা!"</p>
+</header>
+
+<div class="container">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>মোট সংগৃহীত</h3>
+            <p id="total-collected">0 ৳</p>
+        </div>
+        <div class="stat-card" style="border-color: var(--primary);">
+            <h3>বাকি আছে (উদ্ধারযোগ্য)</h3>
+            <p id="total-due">0 ৳</p>
+        </div>
+        <div class="stat-card" style="border-color: var(--success);">
+            <h3>আজকের লেট লতিফ</h3>
+            <p id="total-students">0 জন</p>
+        </div>
+    </div>
+
+    <div class="main-card">
+        <div class="table-header">
+            <h2 style="font-size: 1.2rem;">জরিমানার খাতা</h2>
+            <button class="admin-btn" onclick="toggleAdmin()">Admin Edit ⚙️</button>
+        </div>
+        <div style="overflow-x: auto;">
+            <table id="fine-table">
+                <thead>
+                    <tr>
+                        <th>নাম</th>
+                        <th>আসার সময়</th>
+                        <th>জরিমানা</th>
+                        <th>পেমেন্ট</th>
+                        <th>অবস্থা & পচানি</th>
+                    </tr>
+                </thead>
+                <tbody id="student-list">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="admin-panel" class="admin-panel">
+        <h3 style="margin-bottom: 20px;">নতুন লেট লতিফ যোগ করুন</h3>
+        <div class="form-group">
+            <label>ছাত্রের নাম</label>
+            <input type="text" id="name" placeholder="নাম লিখুন">
+        </div>
+        <div class="form-group">
+            <label>আসার সময় (যেমন- ১১:২৫)</label>
+            <input type="time" id="arrival-time">
+        </div>
+        <div class="form-group">
+            <label>পরিশোধ করেছে কত?</label>
+            <input type="number" id="paid-amount" value="0">
+        </div>
+        <button class="btn-add" onclick="addEntry()">লিস্টে তুলুন (ফাঁসিয়ে দিন!)</button>
+        <button class="admin-btn" style="margin-top: 10px; width: 100%; background: #ccc; color: #333;" onclick="clearData()">সব ডাটা মুছুন</button>
+    </div>
+
+    <footer>
+        &copy; 2026 Turad Ahamed | দয়া করে সঠিক সময়ে কোচিংয়ে আসুন।
+    </footer>
+</div>
+
+<script>
+    let students = JSON.parse(localStorage.getItem('fineData')) || [];
+
+    const roasts = [
+        "টাকা কি গাছ ধরে? দ্রুত পেমেন্ট কর!",
+        "এত কিপটা কেন? কাল কি শার্ট বিক্রি করে জরিমানা দিবি?",
+        "জরিমানা না দিলে তুরাদ ভাই কিন্তু নাস্তা করাবে না!",
+        "নামের পাশে 'বাকখোর' লিখে দিব কিন্তু!",
+        "বাকি রাখা স্বাস্থ্যের জন্য ক্ষতিকর।",
+        "হায় হায়! এই লোকটা তো ফকির হয়ে যাচ্ছে!",
+        "টাকা দে বাবা, কোচিংয়ের ফ্যান ঠিক করতে হবে!",
+        "তোর টাকা দিয়ে আজ বিরিয়ানি খাব!"
+    ];
+
+    function toggleAdmin() {
+        const pass = prompt("অ্যাডমিন পাসওয়ার্ড দিন:");
+        if (pass === "turad123") {
+            const panel = document.getElementById('admin-panel');
+            panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+        } else {
+            alert("ভুল পাসওয়ার্ড! বেশি পন্ডিতি করিস না।");
+        }
+    }
+
+    function calculateFine(timeStr) {
+        // Assuming coaching starts at 11:00 AM
+        const [hours, minutes] = timeStr.split(':').map(Number);
+        const arrivalTotalMinutes = (hours * 60) + minutes;
+        const baselineMinutes = (11 * 60); // 11:00 AM
+        
+        let lateMinutes = arrivalTotalMinutes - baselineMinutes;
+        
+        if (lateMinutes < 10) return 0;
+        
+        // 10tk for the first 10 mins (11:10), then 10tk for every 10 mins after
+        let fineSteps = Math.floor(lateMinutes / 10);
+        return fineSteps * 10;
+    }
+
+    function addEntry() {
+        const name = document.getElementById('name').value;
+        const time = document.getElementById('arrival-time').value;
+        const paid = parseInt(document.getElementById('paid-amount').value) || 0;
+
+        if (!name || !time) return alert("সব ঘর পূরণ কর!");
+
+        const fine = calculateFine(time);
+        const due = fine - paid;
+        
+        const roast = due > 0 ? roasts[Math.floor(Math.random() * roasts.length)] : "বাঁচলি! টাকাটা দিয়েছিস বলে।";
+
+        students.push({ name, time, fine, paid, due, roast });
+        saveAndRender();
+        
+        // Reset fields
+        document.getElementById('name').value = '';
+        document.getElementById('paid-amount').value = '0';
+    }
+
+    function clearData() {
+        if(confirm("সব তথ্য কি মুছে ফেলবেন?")) {
+            students = [];
+            saveAndRender();
+        }
+    }
+
+    function saveAndRender() {
+        localStorage.setItem('fineData', JSON.stringify(students));
+        renderList();
+    }
+
+    function renderList() {
+        const list = document.getElementById('student-list');
+        list.innerHTML = '';
+        
+        let totalColl = 0;
+        let totalDue = 0;
+
+        students.forEach((s, index) => {
+            totalColl += s.paid;
+            totalDue += s.due;
+
+            const row = `
+                <tr>
+                    <td><strong>${s.name}</strong></td>
+                    <td>${s.time}</td>
+                    <td>${s.fine} ৳</td>
+                    <td>${s.paid} ৳</td>
+                    <td>
+                        <span class="status-badge ${s.due <= 0 ? 'paid' : 'due'}">
+                            ${s.due <= 0 ? 'PAID' : 'DUE: ' + s.due + '৳'}
+                        </span>
+                        <span class="roast-text">${s.due > 0 ? s.name + ', ' + s.roast : 'মাশাআল্লাহ!'}</span>
+                    </td>
+                </tr>
+            `;
+            list.innerHTML += row;
+        });
+
+        document.getElementById('total-collected').innerText = totalColl + ' ৳';
+        document.getElementById('total-due').innerText = totalDue + ' ৳';
+        document.getElementById('total-students').innerText = students.length + ' জন';
+    }
+
+    renderList();
+</script>
+
+</body>
+</html>
